@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>조용히 해라~ 분노 게이지 · 우리 반 소음 데시벨 측정기</title>
+<meta name="description" content="노트북 마이크로 교실 소음을 실시간으로 재고, 소음이 커질수록 담임선생님이 점점 화내는 우리 반 소음 측정기. 집중도 통계와 랭킹까지!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="조용히 해라~ 분노 게이지">
+<meta property="og:description" content="소음이 커질수록 담임선생님이 점점 화내는 우리 반 소음 데시벨 측정기">
+<meta name="theme-color" content="#1d3b34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%98%A0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6ede7;--panel:#fbfcfa;--ink:#1c2a26;--muted:#5a6b65;--line:#c5d2ca;--board:#1d3b34;--chalk:#eef3ee;--yellow:#f2c84b;--red:#e5533f;--blue:#3b8fc4;--green:#2f9e6c;--wood:#b58247;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1815;--panel:#17231f;--ink:#e6eee9;--muted:#9bb0a7;--line:#2c3f38;--board:#14292a;--blue:#6bb9e8;--green:#4cc78c}}
+:root[data-theme="dark"]{--bg:#0f1815;--panel:#17231f;--ink:#e6eee9;--muted:#9bb0a7;--line:#2c3f38;--board:#14292a;--blue:#6bb9e8;--green:#4cc78c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.55}
+h1,h2,.num{font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.top{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+@media(max-width:820px){.top{grid-template-columns:1fr}}
+.board{background:var(--board);color:var(--chalk);border:10px solid var(--wood);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center}
+.bubble{min-height:3.2em;background:var(--chalk);color:#22302b;border-radius:14px;padding:8px 16px;font-family:"Jua",sans-serif;font-size:20px;text-align:center;position:relative;width:100%;display:flex;align-items:center;justify-content:center}
+.bubble:after{content:"";position:absolute;bottom:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:var(--chalk)}
+#teacher{width:min(100%,300px);height:auto;margin-top:14px}
+#teacher.shake{animation:shake .18s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes rage{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,2px) rotate(-1.5deg)}75%{transform:translate(6px,-2px) rotate(1.5deg)}}
+#teacher.rage{animation:rage .09s infinite}
+@media(prefers-reduced-motion:reduce){#teacher.shake,#teacher.rage{animation:none}}
+.mood{font-family:"Jua",sans-serif;font-size:22px;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:20px;margin:0 0 10px}
+.big{display:flex;align-items:baseline;gap:8px}
+.num{font-size:64px;line-height:1}
+.unit{color:var(--muted)}
+.bar{position:relative;height:20px;border-radius:10px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:10px;transition:width .2s}
+.mark{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.row{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--ink);color:var(--panel)}
+button.main{background:var(--green);color:#fff;font-family:"Jua",sans-serif;font-size:18px;padding:10px 22px}
+button.main.on{background:var(--red)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.end{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-size:14px;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--green)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.stats{margin-top:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:28px}
+.tile span{color:var(--muted);font-size:13px}
+canvas{width:100%;height:190px;display:block}
+.mins{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:6px;overflow-x:auto}
+.m{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--muted)}
+.m i{display:block;width:100%;border-radius:6px 6px 0 0;min-height:2px}
+.empty{color:var(--muted);font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.slot span{flex:1 0 110px;font-family:"Jua",sans-serif;font-size:17px}
+.slot em{flex:1 0 100%;font-style:normal;font-size:13px;color:var(--muted)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,14,12,.78);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.ov[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;max-width:520px;width:100%;padding:22px;max-height:100%;overflow:auto;text-align:center}
+.card h2{font-size:34px;margin:0}
+.card h2.over{color:var(--red);letter-spacing:.04em}
+.card .tiles{text-align:left}
+.verdict{border-radius:12px;padding:12px 14px;margin:12px 0;font-family:"Jua",sans-serif;font-size:20px}
+.verdict small{display:block;font-family:"Gowun Dodum",sans-serif;font-size:13px;margin-top:4px;opacity:.85}
+.v-gold{background:#f2c84b;color:#3b2b00}.v-good{background:#cdeedb;color:#12452c}.v-mid{background:#d8e8f6;color:#173a57}.v-warn{background:#ffe0b8;color:#5a3000}.v-bad{background:#f8d0cb;color:#6a1a12}
+.reg{display:flex;gap:8px}
+.reg input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+ol.rk{list-style:none;margin:8px 0 0;padding:0;text-align:left}
+ol.rk li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;border-bottom:1px solid var(--line)}
+ol.rk li b{flex:0 0 44px;font-family:"Jua",sans-serif;font-weight:400}
+ol.rk .rn{flex:1}
+ol.rk .rs{color:var(--muted);font-size:13px}
+ol.rk li.me{background:rgba(242,200,75,.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>우리 반 소음 데시벨 측정기</h1>
+<p class="sub">교실이 시끄러워질수록 담임선생님의 분노 게이지가 올라가요.</p>
+
+<div class="top">
+<section class="board" aria-label="담임선생님">
+<div class="bubble" id="bubble" aria-live="polite">시작 버튼을 누르면 선생님이 지켜봐요.</div>
+<svg id="teacher" viewBox="0 0 300 340" role="img" aria-label="담임선생님 캐릭터">
+<path d="M36 340Q46 270 112 262L188 262Q254 270 264 340Z" fill="#3b6ea5"/>
+<rect x="130" y="232" width="40" height="38" fill="var(--face,#f3c9a5)"/>
+<path d="M126 262L150 292L174 262Z" fill="#fff"/><path d="M144 276h12l5 50-11 8-11-8z" fill="#d6453a"/>
+<circle cx="70" cy="172" r="13" fill="var(--face,#f3c9a5)"/><circle cx="230" cy="172" r="13" fill="var(--face,#f3c9a5)"/>
+<ellipse cx="150" cy="165" rx="80" ry="92" fill="var(--face,#f3c9a5)"/>
+<path d="M70 150Q66 66 150 64Q234 66 230 150Q214 104 150 102Q86 104 70 150Z" fill="#2b2420"/>
+<circle cx="118" cy="182" r="23" fill="rgba(255,255,255,.35)" stroke="#2b2420" stroke-width="4"/>
+<circle cx="182" cy="182" r="23" fill="rgba(255,255,255,.35)" stroke="#2b2420" stroke-width="4"/>
+<path d="M141 180h18" stroke="#2b2420" stroke-width="4"/>
+<circle cx="118" cy="182" r="8" fill="#fff"/><circle cx="182" cy="182" r="8" fill="#fff"/>
+<circle id="pl" cx="118" cy="182" r="4.5" fill="#222"/><circle id="pr" cx="182" cy="182" r="4.5" fill="#222"/>
+<line id="bl" stroke="#2b2420" stroke-width="7" stroke-linecap="round"/>
+<line id="br" stroke="#2b2420" stroke-width="7" stroke-linecap="round"/>
+<path d="M150 192q-7 16 0 18" fill="none" stroke="#a0613f" stroke-width="3" stroke-linecap="round"/>
+<path id="mouth" stroke="#7a2a24" stroke-width="5" stroke-linecap="round" fill="none"/>
+<text id="vein" x="206" y="118" font-size="38" visibility="hidden">💢</text>
+<text id="puffL" x="14" y="170" font-size="40" visibility="hidden">💨</text>
+<text id="puffR" x="246" y="170" font-size="40" visibility="hidden">💨</text>
+<text id="fire" x="112" y="74" font-size="48" visibility="hidden">🔥</text>
+</svg>
+<div class="mood" id="mood">😊 평온</div>
+</section>
+
+<section class="panel" aria-label="측정과 설정">
+<h2>지금 교실 소음</h2>
+<div class="big"><span class="num" id="db">0</span><span class="unit">dB</span><span class="unit" id="tag" style="margin-left:auto"></span></div>
+<div class="bar" aria-hidden="true"><div class="fill" id="dbfill"></div><div class="mark" id="thrmark"></div></div>
+<div class="row"><span>0</span><span>기준선 <b id="thrv">65</b> dB</span><span>110</span></div>
+
+<h2 style="margin-top:16px">선생님 분노 게이지 <span id="gv" class="unit">0%</span></h2>
+<div class="bar" aria-hidden="true"><div class="fill" id="gfill"></div></div>
+
+<div class="btns">
+<button class="main" id="go">측정 시작</button>
+<button class="ghost" id="pause" disabled>⏸ 일시 정지</button>
+<button class="end" id="end" disabled>■ 끝내기</button>
+</div>
+<h2 style="font-size:17px;margin-top:14px">선생님 멘트 녹음 (각각 최대 5초)</h2>
+<div class="slot"><span>😠 화나는 중</span><button class="ghost" id="rec2">● 녹음</button><button class="ghost" id="play2">▶ 듣기</button><button class="ghost" id="del2">지우기</button><em id="vs2">녹음 없음 · 기본 음성이 나와요</em></div>
+<div class="slot"><span>🤬 폭발 직전</span><button class="ghost" id="rec3">● 녹음</button><button class="ghost" id="play3">▶ 듣기</button><button class="ghost" id="del3">지우기</button><em id="vs3">녹음 없음 · 기본 음성이 나와요</em></div>
+<div class="slot"><span>👹 극대노 (폭발 직전 7초 이상)</span><button class="ghost" id="rec4">● 녹음</button><button class="ghost" id="play4">▶ 듣기</button><button class="ghost" id="del4">지우기</button><em id="vs4">녹음 없음 · 기본 음성이 나와요</em></div>
+<p class="note" id="vstat">표정이 ‘화나는 중’·‘폭발 직전’이 될 때 한 번씩, 폭발 직전이 7초 이상 이어지면 ‘극대노’가 돼요. 측정을 끝내려면 ‘끝내기’를 누르세요.</p>
+
+<label>소음 기준선 (이 값을 넘으면 선생님이 화나요) <input type="range" id="thr" min="0" max="110" value="65"></label>
+<label>측정값 보정 (소음계와 다르면 조절) <input type="range" id="cal" min="70" max="120" value="95"></label>
+<div class="chk"><input type="checkbox" id="demo"><label for="demo" style="margin:0">데모 모드 (마이크 없이 슬라이더로 소음 흉내)</label></div>
+<input type="range" id="demov" min="0" max="110" value="45" aria-label="데모 소음 크기" disabled>
+</section>
+</div>
+
+<section class="panel stats">
+<h2>자습 시간 집중도 통계</h2>
+<div class="tiles">
+<div class="tile"><b id="sFocus">--</b><span>집중도 (기준선 이하 비율)</span></div>
+<div class="tile"><b id="sAvg">--</b><span>평균 dB</span></div>
+<div class="tile"><b id="sMax">--</b><span>최고 dB</span></div>
+<div class="tile"><b id="sWarn">0</b><span>선생님 경고 횟수</span></div>
+<div class="tile"><b id="sTime">0:00</b><span>측정 시간</span></div>
+</div>
+<canvas id="chart" aria-label="시간에 따른 소음 그래프"></canvas>
+<p class="note">파란 선은 기준선 이하, 빨간 선은 기준선을 넘은 구간이에요.</p>
+<h2 style="font-size:17px;margin-top:14px">분 단위 집중도</h2>
+<div class="mins" id="mins"><span class="empty">측정을 시작하면 1분마다 막대가 생겨요.</span></div>
+</section>
+<section class="panel stats">
+<h2>🏆 집중도 랭킹</h2>
+<ol id="rk2" class="rk"></ol>
+<div class="btns"><button class="ghost" id="rkReset">랭킹 초기화</button></div>
+<p class="note">랭킹은 이 컴퓨터의 브라우저에만 저장돼요. 집중도가 같으면 더 오래 버틴 쪽이 위에 있어요.</p>
+</section>
+<p class="note">이 측정기는 노트북 마이크로 소음의 상대적인 크기를 재는 용도예요. 실제 소음계와 값이 다를 수 있어서 보정 슬라이더가 있어요.</p>
+</div>
+
+<div id="ov" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+<div class="card">
+<h2 id="ovT">GAME OVER</h2>
+<p id="ovSub" class="sub" style="margin:4px 0 12px"></p>
+<div class="tiles">
+<div class="tile"><b id="oF">--</b><span>집중도</span></div>
+<div class="tile"><b id="oA">--</b><span>평균 dB</span></div>
+<div class="tile"><b id="oM">--</b><span>최고 dB</span></div>
+<div class="tile"><b id="oW">0</b><span>경고 횟수</span></div>
+<div class="tile"><b id="oT">0:00</b><span>버틴 시간</span></div>
+</div>
+<div id="verdict" class="verdict"></div>
+<div class="reg"><input id="nm" maxlength="10" placeholder="이름 (랭킹에 표시)" aria-label="랭킹에 올릴 이름"><button id="reg">랭킹 등록</button></div>
+<h2 style="font-size:20px;margin:16px 0 0;text-align:left">🏆 집중도 랭킹</h2>
+<ol id="rk" class="rk"></ol>
+<div class="btns" style="justify-content:center"><button class="main" id="again">다시 도전</button><button class="ghost" id="close">닫기</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let ctx=null,analyser=null,stream=null,buf=null,timer=null,running=false;
+let db=0,gauge=0,hist=[],startTs=0,warns=0,lastWarn=0,tick=0,level=0,playing=false,mr=null,recT=null;
+const V={1:{a:new Audio(),has:false},2:{a:new Audio(),has:false},3:{a:new Audio(),has:false},4:{a:new Audio(),has:false}};
+let fresh=true,paused=false,pausedAt=0,pT=null,l3t=0,l4t=0,wasOver=false,lastX=0,S={n:0,ok:0,sum:0,max:0};const lastW={2:0,3:0,4:0};
+const FACE_A=[243,201,165],FACE_B=[226,80,64];
+const MOUTH=["M118 226Q150 256 182 226","M122 234Q150 238 178 234","M120 242Q150 214 180 242","M118 232Q150 206 182 232Q150 270 118 232Z","M112 228Q150 196 188 228Q150 282 112 228Z"];
+const BROW=[[92,146,138,141],[92,144,138,146],[92,138,138,152],[92,128,138,160],[92,122,138,164]];
+const MSG=["오늘도 집중하는 우리 반, 최고야!","음… 교실이 조금 시끌시끌한데?","얘들아~ 선생님 슬슬 화나려고 한다?","“조용히 해라~!!”","“야!!! 조용히 하라고 했지!!!”"];
+const MOOD=["😊 평온","😐 살짝 신경 쓰임","😠 화나는 중","🤬 폭발 직전","👹 극대노"];
+
+function setFace(){
+  const t=gauge/100,FB=level>=4?[168,22,38]:FACE_B,c=FACE_A.map((a,i)=>Math.round(a+(FB[i]-a)*t));
+  const svg=$("teacher");svg.style.setProperty("--face","rgb("+c.join(",")+")");
+  const b=BROW[level];
+  $("bl").setAttribute("x1",b[0]);$("bl").setAttribute("y1",b[1]);$("bl").setAttribute("x2",b[2]);$("bl").setAttribute("y2",b[3]);
+  $("br").setAttribute("x1",300-b[0]);$("br").setAttribute("y1",b[1]);$("br").setAttribute("x2",300-b[2]);$("br").setAttribute("y2",b[3]);
+  const m=$("mouth");m.setAttribute("d",MOUTH[level]);m.setAttribute("fill",level===3?"#6b1d1d":"none");
+  const r=level>=2?3:4.5;$("pl").setAttribute("r",r);$("pr").setAttribute("r",r);
+  $("vein").setAttribute("visibility",level>=2?"visible":"hidden");
+  ["puffL","puffR"].forEach(i=>$(i).setAttribute("visibility",level>=3?"visible":"hidden"));
+  svg.classList.toggle("shake",level===3);svg.classList.toggle("rage",level>=4);
+  $("fire").setAttribute("visibility",level>=4?"visible":"hidden");
+  $("mood").textContent=MOOD[level];
+}
+function say(t){$("bubble").textContent=t}
+
+function speakFallback(lv){
+  try{const u=new SpeechSynthesisUtterance(lv===4?"조용히 하라고 했지!!!":lv===3?"조용히 해라!!":"조용히 해라~");u.lang="ko-KR";u.rate=lv===4?.75:lv===3?.8:.9;u.pitch=lv===4?.4:lv===3?.6:.8;
+    playing=true;u.onend=()=>playing=false;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(()=>playing=false,3000)}catch(e){playing=false}
+}
+function playMsg(lv){
+  playing=true;clearTimeout(pT);pT=setTimeout(()=>playing=false,7000);
+  const v=V[lv];
+  if(v.has){v.a.currentTime=0;v.a.play().catch(()=>speakFallback(lv))}else speakFallback(lv);
+}
+[1,2,3,4].forEach(k=>V[k].a.onended=()=>playing=false);
+
+function stat(){
+  const n=S.n;if(!n)return;
+  const ok=S.ok;
+  $("sFocus").textContent=Math.round(ok/n*100)+"%";
+  $("sAvg").textContent=Math.round(S.sum/n);
+  $("sMax").textContent=Math.round(S.max);
+  $("sWarn").textContent=warns;
+  const s=Math.floor((Date.now()-startTs)/1000);$("sTime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function mins(){
+  const thr=+$("thr").value,g={};
+  hist.forEach(h=>{const k=Math.floor(h.t/60000);(g[k]=g[k]||[]).push(h.db<=thr)});
+  const ks=Object.keys(g).map(Number).slice(-12);if(!ks.length)return;
+  $("mins").innerHTML=ks.map(k=>{const p=Math.round(g[k].filter(Boolean).length/g[k].length*100);
+    const col=p>=80?"var(--green)":p>=50?"var(--yellow)":"var(--red)";
+    return '<div class="m">'+p+'%<i style="height:'+Math.max(p,3)*0.8+'px;background:'+col+'"></i>'+(k+1)+'분</div>'}).join("");
+}
+function chart(){
+  const cv=$("chart"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement),line=cs.getPropertyValue("--line").trim(),mut=cs.getPropertyValue("--muted").trim();
+  const blue=cs.getPropertyValue("--blue").trim(),red=cs.getPropertyValue("--red").trim();
+  const L=34,T=8,B=18,W=w-L-4,H=h-T-B,y=v=>T+H*(1-v/110);
+  c.font="11px sans-serif";c.fillStyle=mut;c.strokeStyle=line;c.lineWidth=1;
+  [0,20,40,60,80,100].forEach(v=>{c.beginPath();c.moveTo(L,y(v));c.lineTo(L+W,y(v));c.stroke();c.fillText(v,4,y(v)+4)});
+  const thr=+$("thr").value;c.setLineDash([5,4]);c.strokeStyle=mut;c.beginPath();c.moveTo(L,y(thr));c.lineTo(L+W,y(thr));c.stroke();c.setLineDash([]);
+  if(hist.length<2){c.fillText("측정 데이터가 쌓이면 그래프가 그려져요.",L+10,T+H/2);return}
+  const N=Math.max(hist.length,120),x=i=>L+W*i/(N-1);c.lineWidth=2.5;c.lineJoin="round";
+  for(let i=1;i<hist.length;i++){const a=hist[i-1],b=hist[i];c.strokeStyle=b.db>thr?red:blue;c.beginPath();c.moveTo(x(i-1),y(a.db));c.lineTo(x(i),y(b.db));c.stroke()}
+  c.fillStyle=mut;c.fillText("지난 "+Math.round(N/2)+"초 → 지금",L,h-3);
+}
+function rawDb(){
+  if($("demo").checked)return +$("demov").value+(Math.random()-.5)*4;
+  analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  return 20*Math.log10(Math.max(Math.sqrt(s/buf.length),1e-5))+ +$("cal").value-20;
+}
+function step(){
+  const dt=.25,thr=+$("thr").value;
+  if(ctx&&ctx.state==="suspended")ctx.resume();
+  const r=Math.min(110,Math.max(0,rawDb()));db=fresh?r:db*.6+r*.4;fresh=false;
+  const over=db>thr;
+  if(!playing){gauge=over?Math.min(100,gauge+(6+(db-thr)*1.5)*dt):Math.max(0,gauge-6*dt)}
+  const base=gauge<25?0:gauge<50?1:gauge<75?2:3;
+  l3t=base===3?l3t+dt:0;
+  const nl=base===3&&l3t>=7?4:base;
+  l4t=nl===4?l4t+dt:0;
+  $("db").textContent=Math.round(db);
+  $("tag").textContent=over?"기준선 초과":"조용함";$("tag").style.color=over?"var(--red)":"var(--green)";
+  const pct=Math.max(0,Math.min(100,db/110*100));$("dbfill").style.width=pct+"%";$("dbfill").style.background=over?"var(--red)":"var(--green)";
+  $("gfill").style.width=gauge+"%";$("gfill").style.background=nl>=2?"var(--red)":nl===1?"var(--yellow)":"var(--green)";
+  $("gv").textContent=Math.round(gauge)+"%";
+  if(nl!==level){const up=nl>level;level=nl;say(MSG[level]);
+    if(up&&level>=2&&Date.now()-lastW[level]>8000){lastW[level]=Date.now();warns++;playMsg(level)}}
+  setFace();
+
+  if(++tick%2===0){hist.push({t:Date.now()-startTs,db});S.n++;if(db<=thr)S.ok++;S.sum+=db;S.max=Math.max(S.max,db);if(hist.length>7200)hist.shift();stat();chart();if(tick%8===0)mins()}
+}
+async function micHelp(e){
+  let st="알 수 없음";
+  try{st=(await navigator.permissions.query({name:"microphone"})).state}catch(x){}
+  const frame=window.self!==window.top;
+  let m="마이크를 사용할 수 없어요 ("+(e&&e.name||"오류")+", 권한 상태: "+st+"). ";
+  if(frame)m+="지금 미리보기 창 안에서 열려 있어서 마이크가 막혔어요. 이 주소를 새 탭에서 직접 열어 주세요.";
+  else if(st==="denied")m+="브라우저가 이 페이지의 마이크를 차단했어요. 주소창 왼쪽 아이콘에서 마이크를 ‘허용’으로 바꾸고 새로고침해 주세요.";
+  else m+="컴퓨터 설정에서 마이크가 막혀 있을 수 있어요. 윈도우는 설정 > 개인정보 및 보안 > 마이크, 맥은 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 크롬을 허용해 주세요.";
+  say(m);
+}
+async function start(){
+  if(!$("demo").checked){
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+      analyser=ctx.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(analyser.fftSize);
+      ctx.createMediaStreamSource(stream).connect(analyser);
+    }catch(e){await micHelp(e);return}
+  }
+  hist=[];S={n:0,ok:0,sum:0,max:0};fresh=true;warns=0;gauge=0;level=0;tick=0;startTs=Date.now();lastW[2]=lastW[3]=lastW[4]=0;l3t=0;l4t=0;wasOver=false;lastX=0;paused=false;$("pause").disabled=false;$("pause").textContent="⏸ 일시 정지";
+  running=true;$("go").textContent="측정 중…";$("go").disabled=true;$("end").disabled=false;say(MSG[0]);
+  timer=setInterval(step,250);
+}
+function stop(){
+  clearInterval(timer);running=false;paused=false;$("pause").disabled=true;$("pause").textContent="⏸ 일시 정지";
+  if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();ctx=null;stream=null;
+  $("go").textContent="측정 시작";$("go").disabled=false;$("end").disabled=true;say("측정을 멈췄어요. 아래에서 오늘의 집중도를 확인해 보세요.");
+  stat();chart();mins();
+}
+$("go").onclick=()=>{if(!running)start()};
+$("end").onclick=()=>{if(running){stop();showResult(false)}};
+$("pause").onclick=()=>{
+  if(!running)return;
+  if(!paused){paused=true;pausedAt=Date.now();clearInterval(timer);$("pause").textContent="▶ 계속하기";say("일시 정지 중이에요. 계속하기를 누르면 이어서 측정해요.")}
+  else{paused=false;startTs+=Date.now()-pausedAt;fresh=true;timer=setInterval(step,250);$("pause").textContent="⏸ 일시 정지";say(MSG[level])}
+};
+
+function setVoice(lv,src){V[lv].a.src=src;V[lv].has=true;$("vs"+lv).textContent="녹음 저장됨 · 이 단계에서 내 목소리가 나와요"}
+function loadVoice(){[2,3,4].forEach(lv=>{try{const s=localStorage.getItem("noisemeter.voice"+lv);if(s)setVoice(lv,s)}catch(e){}})}
+async function rec(lv){
+  const b=$("rec"+lv);
+  if(mr&&mr.state==="recording"){mr.stop();return}
+  if(!window.MediaRecorder){$("vstat").textContent="이 브라우저는 녹음을 지원하지 않아요. 기본 음성이 나옵니다.";return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];
+    mr=new MediaRecorder(s);mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{clearTimeout(recT);s.getTracks().forEach(t=>t.stop());b.textContent="● 녹음";[2,3,4].forEach(x=>$("rec"+x).disabled=false);
+      const f=new FileReader();f.onload=()=>{setVoice(lv,f.result);try{localStorage.setItem("noisemeter.voice"+lv,f.result)}catch(e){}};f.readAsDataURL(new Blob(chunks,{type:mr.mimeType}))};
+    mr.start();b.textContent="■ 끝내기";[2,3,4].forEach(x=>{if(x!==lv)$("rec"+x).disabled=true});$("vstat").textContent="녹음 중이에요. 최대 5초까지 녹음돼요!";
+    recT=setTimeout(()=>mr.state==="recording"&&mr.stop(),5000);
+  }catch(e){$("vstat").textContent="녹음용 마이크를 쓸 수 없어요 (오류: "+(e&&e.name||"알 수 없음")+"). 주소창 왼쪽 자물쇠 아이콘에서 마이크를 허용했는지 확인해 주세요."}
+}
+[2,3,4].forEach(lv=>{
+  $("rec"+lv).onclick=()=>rec(lv);
+  $("play"+lv).onclick=()=>{playing=false;playMsg(lv)};
+  $("del"+lv).onclick=()=>{V[lv].has=false;V[lv].a.removeAttribute("src");try{localStorage.removeItem("noisemeter.voice"+lv)}catch(e){}$("vs"+lv).textContent="녹음 없음 · 기본 음성이 나와요"};
+});
+
+$("thr").oninput=()=>{const v=+$("thr").value;$("thrv").textContent=v;$("thrmark").style.left=(v/110*100)+"%";chart()};
+$("demo").onchange=()=>{$("demov").disabled=!$("demo").checked};
+let lastRes=null,memRank=[],rkArm=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getRank(){try{const s=localStorage.getItem('noisemeter.rank');return s?JSON.parse(s):memRank}catch(e){return memRank}}
+function putRank(a){memRank=a;try{localStorage.setItem('noisemeter.rank',JSON.stringify(a))}catch(e){}}
+function sortRank(a){return a.sort((x,y)=>y.f-x.f||y.sec-x.sec)}
+function renderRank(el,hi){
+  const a=sortRank(getRank()).slice(0,10),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  el.innerHTML=a.length?a.map((r,i)=>'<li'+(r.id===hi?' class="me"':'')+'><b>'+(['🥇','🥈','🥉'][i]||(i+1)+'위')+'</b><span class="rn">'+esc(r.n)+'</span><span>'+r.f+'%</span><span class="rs">'+fmt(r.sec)+'</span></li>').join(''):'<li class="empty">아직 기록이 없어요. 첫 번째 도전자가 되어 보세요!</li>';
+}
+function verdict(f){
+  if(f>=90)return['gold','🎉 선생님의 애제자로 당첨되었습니다. 축하합니다!',''];
+  if(f>=70)return['good','👏 축하해요! 자습 시간 모범생이네요. 선생님이 뿌듯해하십니다.',''];
+  if(f>=50)return['mid','😅 반은 왔으니 더 노력해보죠.',''];
+  if(f>=30)return['warn','🩺 ADHD 검사 요함','※ 재미로 보는 결과이고 실제 진단이 아니에요.'];
+  return['bad','😱 선생님이 교무실로 도망갔어요… 다시 도전해 봐요!',''];
+}
+function showResult(over){
+  if(S.n<2)return;
+  const f=Math.round(S.ok/S.n*100),sec=Math.round(hist[hist.length-1].t/1000),v=verdict(f);
+  lastRes={f,sec,saved:false};
+  $('ovT').textContent=over?'💥 GAME OVER':'📊 측정 결과';$('ovT').className=over?'over':'';
+  $('ovSub').textContent=over?'극대노 상태가 2초 이어져서 선생님이 폭발했어요!':'측정을 마쳤어요. 오늘의 집중도를 확인해 볼까요?';
+  $('oF').textContent=f+'%';$('oA').textContent=Math.round(S.sum/S.n);$('oM').textContent=Math.round(S.max);$('oW').textContent=warns;
+  $('oT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  $('verdict').className='verdict v-'+v[0];$('verdict').innerHTML=v[1]+(v[2]?'<small>'+v[2]+'</small>':'');
+  $('reg').disabled=false;$('reg').textContent='랭킹 등록';renderRank($('rk'),-1);
+  $('ov').hidden=false;$('nm').focus();
+}
+function finish(over){stop();if(over)say('💥 GAME OVER! 선생님이 폭발했어요.');showResult(over)}
+$('reg').onclick=()=>{
+  if(!lastRes||lastRes.saved)return;
+  const n=($('nm').value.trim()||'익명').slice(0,10),id=Date.now();
+  putRank(sortRank(getRank().concat({id,n,f:lastRes.f,sec:lastRes.sec})).slice(0,50));
+  lastRes.saved=true;$('reg').disabled=true;$('reg').textContent='등록 완료!';renderRank($('rk'),id);renderRank($('rk2'),id);
+};
+$('again').onclick=()=>{$('ov').hidden=true;start()};
+$('close').onclick=()=>{$('ov').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
+$('rkReset').onclick=()=>{
+  if(!rkArm){rkArm=true;$('rkReset').textContent='정말 지울까요? 한 번 더 누르면 삭제';setTimeout(()=>{rkArm=false;$('rkReset').textContent='랭킹 초기화'},4000)}
+  else{rkArm=false;putRank([]);renderRank($('rk2'),-1);$('rkReset').textContent='랭킹 초기화'}
+};
+window.addEventListener("resize",chart);
+$("thr").oninput();loadVoice();setFace();chart();renderRank($('rk2'),-1);
+</script>
+</body>
+</html>
